@@ -1,1 +1,48 @@
-1
+name: Build SFCookie
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Theos
+        run: |
+          set -euo pipefail
+          brew install ldid dpkg
+          export THEOS="$RUNNER_TEMP/theos"
+          git clone --recursive --depth=1 https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/sdks"
+          git clone --depth=1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$THEOS/sdks"
+          SDK=$(git -C "$THEOS/sdks" ls-tree --name-only HEAD | sed 's#/$##' | grep '^iPhoneOS' | grep '\.sdk$' | sort -V | tail -1)
+          echo "Using SDK: $SDK"
+          git -C "$THEOS/sdks" sparse-checkout set "$SDK"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          echo "SDK=$SDK" >> "$GITHUB_ENV"
+
+      - name: Patch SDK symlink placeholders
+        run: python3 scripts/fix-sdk-symlinks.py "$THEOS/sdks/$SDK"
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          make clean || true
+          make package FINALPACKAGE=1
+          mkdir -p out
+          cp packages/*.deb out/
+          DYLIB=$(find .theos -name 'SFCookie.dylib' | head -n 1)
+          echo "dylib: $DYLIB"
+          cp "$DYLIB" out/SFCookie.dylib
+          ls -la out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SFCookie
+          path: out/*
+          if-no-files-found: error
