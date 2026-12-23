@@ -34,10 +34,13 @@ jobs:
           make clean || true
           make package FINALPACKAGE=1
           mkdir -p out
+          echo "--- packages ---"
+          ls -la packages || true
           cp packages/*.deb out/
-          DYLIB=$(find .theos -name 'SFCookie.dylib' | head -n 1)
+          DYLIB=$(find .theos -name 'SFCookie.dylib' -print -quit || true)
           echo "dylib: $DYLIB"
-          cp "$DYLIB" out/SFCookie.dylib
+          if [ -n "$DYLIB" ]; then cp "$DYLIB" out/SFCookie.dylib; fi
+          echo "--- out ---"
           ls -la out
 
       - name: Upload artifacts
