@@ -17,7 +17,7 @@ jobs:
           brew install ldid dpkg
           export THEOS="$RUNNER_TEMP/theos"
           git clone --recursive --depth=1 https://github.com/theos/theos.git "$THEOS"
-          mkdir -p "$THEOS/sdks"
+          rm -rf "$THEOS/sdks"
           git clone --depth=1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$THEOS/sdks"
           SDK=$(git -C "$THEOS/sdks" ls-tree --name-only HEAD | sed 's#/$##' | grep '^iPhoneOS' | grep '\.sdk$' | sort -V | tail -1)
           echo "Using SDK: $SDK"
