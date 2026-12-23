@@ -1,7 +1,7 @@
 # SFCookie — 顺丰速运 APP CK (sessionId) 捕获插件
 
 一个 iOS 注入插件（Theos Tweak，纯 Objective-C runtime swizzling）。注入「顺丰速运」APP 后，
-界面出现一个可拖动的红色 **CK 悬浮球**：
+界面出现一个可拖动的红色 **SF 悬浮球**：
 点悬浮球打开面板 → 点「**开始获取**」进入监听 → 去「我的 → 积分/去签到」触发请求 →
 捕获到的完整 CK 串（`sessionId=…; _login_mobile_=…; _login_user_id_=…`）显示在独立的 **「已获取 CK」框** 里（右上角「**复制**」按钮一键复制），
 **运行日志** 只记录过程信息（开始监听、捕获提示等）。
