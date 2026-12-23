@@ -1,0 +1,9 @@
+Package: com.sfck.sfcookie
+Name: SFCookie
+Version: 1.0.4
+Architecture: iphoneos-arm
+Description: 顺丰速运 APP CK (sessionId) 捕获插件（TrollFools 注入 / 越狱通用）
+Maintainer: mxwlcm
+Author: mxwlcm
+Section: Tweaks
+Depends: mobilesubstrate
