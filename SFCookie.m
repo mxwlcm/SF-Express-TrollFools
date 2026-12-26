@@ -311,8 +311,13 @@ static void SFLoadRequest(id self, SEL _cmd, NSURLRequest *request) {
         if (!gArmed) return;
         NSString *host = request.URL.host;
         if ([host containsString:@"sf-express.com"]) {
-            // 用户点了顺丰的 H5 入口（积分 / 去签到 / 会员中心…）：立刻查一次 WebView Cookie
-            SFProbeWebViewCookies();
+            // 用户点了顺丰 H5 入口（积分 / 去签到 / 会员中心…）。
+            // 注意：入口跳转（activityRedirect）的响应会 Set-Cookie 轮换新的 sessionId，
+            // 必须在响应落盘后再读（延迟 1.5s 兜底；cookiesDidChange 事件若先到会提前捕获，
+            // 到点时 armed 已是 NO 就不会重复）
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                SFProbeWebViewCookies();
+            });
         }
     } @catch (__unused NSException *e) {
     }
@@ -661,7 +666,7 @@ static const CGFloat kRowH = 40.0;
     [scroll addSubview:empty];
 
     UILabel *version = [[UILabel alloc] initWithFrame:CGRectMake(0, 414, kPanelW, 16)];
-    version.text = @"版本号 v1.0.4";
+    version.text = @"版本号 v1.0.5";
     version.font = [UIFont systemFontOfSize:10.5];
     version.textColor = [UIColor colorWithWhite:0.55 alpha:1.0];
     version.textAlignment = NSTextAlignmentCenter;
